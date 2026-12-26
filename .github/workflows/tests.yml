@@ -38,8 +38,8 @@ jobs:
           sbcl_version=$(qlot exec ros -Q -e '(format t "~&SBCL-VERSION=~A~%" (lisp-implementation-version))' |
             tr -d '\r' | sed -n 's/^SBCL-VERSION=//p')
           printf '%s\n' "$roswell_version" "$qlot_version" "$sbcl_version"
-          [[ "$roswell_version" == 'roswell 26.10.119' || "$roswell_version" == 'roswell 26.10.119('* ]]
-          [[ "$qlot_version" == 'Qlot 1.8.9' ]]
+          [[ "$roswell_version" == 'roswell 26.10.119' || "$roswell_version" == 'roswell 26.10.119('* ]] || exit 1
+          [[ "$qlot_version" == 'Qlot 1.8.9' ]] || exit 1
           [[ "$sbcl_version" == 2.6.11 || "$sbcl_version" == 2.6.11.roswell* ]]
 
   tests:
