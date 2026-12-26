@@ -9,8 +9,29 @@
                               "PATH"
                               "CL"
                               "SBCL"
-                              "HOME"))
+                              "HOME"
+                              "LISP"
+                              "MSYS2"
+                              "UCRT64"
+                              "SSL"
+                              "CL+"
+                              "OS"))
 
+  (4.3.0 2026-12-26
+         "
+# Changed
+
+* Updated the default toolchain to SBCL 2.6.11, Roswell v26.10.119, and Qlot 1.8.9.
+  The action selects SBCL 2.6.11 when `LISP` is unset and builds it from source on Apple Silicon.
+* On Windows, the action installs Roswell from the MSYS2 UCRT64 repository.
+* The Roswell and Qlot cache keys now include both tool versions.
+
+# Fixed
+
+* Fixed file ownership when restoring the Roswell cache on Unix runners.
+* Used a separate MSYS2 installation directory for each setup invocation on Windows.
+* Used an OpenSSL 4-compatible version of CL+SSL on macOS so Qlot can install dependencies.
+")
   (4.2.2 2026-10-20
          "
 # Fixed
