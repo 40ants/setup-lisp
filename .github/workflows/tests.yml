@@ -33,7 +33,7 @@ jobs:
       - name: Verify installed versions
         shell: lispsh -eo pipefail {0}
         run: |
-          roswell_version=$(ros --version | tr -d '\r')
+          roswell_version=$(ros --version 2>&1 | tr -d '\r')
           qlot_version=$(qlot --version | tr -d '\r' | grep '^Qlot ')
           sbcl_version=$(qlot exec ros -Q -e '(format t "~&SBCL-VERSION=~A~%" (lisp-implementation-version))' |
             tr -d '\r' | sed -n 's/^SBCL-VERSION=//p')
