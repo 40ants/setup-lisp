@@ -29,7 +29,7 @@ and [Qlot][e3ea] inside the Github `CI`.
 
 ## Implementation support
 
-Most implementations are tested on Linux, but for some of them Windows and `OSX` are also should work.
+✅ marks a passing check. ❌ links to a failure or a known issue. — means no conclusive result.
 
 Note, that for correct execution, your workflow should use `lispsh -eo pipefail` instead of default `bash`.
 This way a workflow will work Linux, `OSX` and Windows. You you will ignore this advice, you'll see such error
@@ -39,21 +39,25 @@ when trying to call `ros` or `qlot` scripts:
 /c/Users/runneradmin/.roswell/lisp/quicklisp/bin/qlot: line 4: exec: ros: not found
   Error: Process completed with exit code 127.
 ```
-| **Implementation** | **Linux** | **OSX** | **Windows** |
-| --- | --- | --- | --- |
-| abcl-bin | ✅ | ✅ | [❌][d780] |
-| allegro | [❌][d984] |  |  |
-| ccl-bin | ✅ | ✅ | [❌][d780] |
-| clasp | [❌][ecc6] |  | [❌][d780] |
-| clasp-bin | ✅ | [❌][bf3c] |
-| clisp | [❌][78c5] |  | [❌][d780] |
-| clisp-head | ✅ | [❌][5334] |
-| cmu-bin | ✅ | [❌][2599] | [❌][d780] |
-| ecl | ✅ | ✅ | [❌][d780] |
-| mkcl | [❌][2801] |  |  |
-| npt | [❌][7189] |  |  |
-| sbcl | ✅ |  |  |
-| sbcl-bin | ✅ | ✅ | ✅ |
+| Implementation | Linux | macOS (Apple Silicon) | macOS (Intel) | Windows |
+| --- | --- | --- | --- | --- |
+| abcl-bin | ✅ | ✅ | — | [❌][d780] |
+| allegro | [❌][d984] | — | — | — |
+| ccl-bin | ✅ | — | — | [❌][d780] |
+| clasp | [❌][ecc6] | — | — | [❌][d780] |
+| clasp-bin | [❌][be39] | — | [❌][bf3c] | [❌][d780] |
+| clisp | [❌][78c5] | — | — | [❌][d780] |
+| clisp-head | ✅ | — | [❌][5334] | [❌][d780] |
+| cmu-bin | [❌][aa20] | — | [❌][2599] | [❌][d780] |
+| ecl | ✅ | ✅ | — | [❌][d780] |
+| mkcl | [❌][2801] | — | — | — |
+| npt | [❌][7189] | — | — | — |
+| sbcl | ✅ | [✅ 2.6.11][5e10] | — | — |
+| sbcl-bin | ✅ | ✅ | — | [❌][1cd8] |
+
+The [test run][0831] reached the time limit on Intel mac`OS` during Homebrew setup.
+On Windows, [the default toolchain check][0428]
+passed installation and cache restoration. The `sbcl-bin` integration test failed while installing an `ASDF` system through `qlot exec`.
 
 <a id="x-28PROJECT-DOCS-3A-3A-40TYPICAL-USAGE-2040ANTS-DOC-2FLOCATIVES-3ASECTION-29"></a>
 
@@ -103,9 +107,9 @@ The part, corresponding to an action call is:
 If you remove `with` part, then action will skip the `ASDF` system
 installation.
 
-Also, pay attention to the `env` section of the workflow. If you don't
-set up a `LISP` env variable, action will set default lisp implementation
-to `sbcl`:
+The action installs `sbcl-bin/2.6.11` when `LISP` is unset.
+On Apple Silicon runners, it builds `sbcl/2.6.11` from source.
+Set `LISP` in the workflow to select another implementation or version.
 
 ```yaml
 env:
@@ -245,6 +249,12 @@ If you want to contribute to this system, join development at GitHub:
 [8469]: https://40ants.com/run-tests
 [04b3]: https://docs.djangoproject.com/en/3.1/topics/templates/
 [cbff]: https://github.com/40ants/setup-lisp
+[0831]: https://github.com/40ants/setup-lisp/actions/runs/51955287144
+[5e10]: https://github.com/40ants/setup-lisp/actions/runs/51955287144/job/160636107747
+[0428]: https://github.com/40ants/setup-lisp/actions/runs/51955287144/job/160636107756
+[be39]: https://github.com/40ants/setup-lisp/actions/runs/51955287144/job/160636108042
+[1cd8]: https://github.com/40ants/setup-lisp/actions/runs/51955287144/job/160636108049
+[aa20]: https://github.com/40ants/setup-lisp/actions/runs/51955287144/job/160636108112
 [78c5]: https://github.com/40ants/setup-lisp/issues/15
 [ecc6]: https://github.com/40ants/setup-lisp/issues/16
 [2801]: https://github.com/40ants/setup-lisp/issues/17
