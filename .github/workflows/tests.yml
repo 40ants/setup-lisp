@@ -9,6 +9,38 @@ on:
     - cron: "0 0 * * SUN"
 
 jobs:
+  default-versions:
+    if: github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-14, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      cache-name: default-versions-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: setup-lisp
+      - name: Install default versions
+        uses: ./setup-lisp/
+      - name: Clear the workspace Qlot environment before restoring it
+        shell: lispsh -eo pipefail {0}
+        run: rm -rf .qlot qlfile.lock
+      - name: Set up again with cached dependencies
+        uses: ./setup-lisp/
+      - name: Verify installed versions
+        shell: lispsh -eo pipefail {0}
+        run: |
+          roswell_version=$(ros --version | tr -d '\r')
+          qlot_version=$(qlot --version | tr -d '\r')
+          sbcl_version=$(qlot exec ros -Q -e '(write-line (lisp-implementation-version))' | tr -d '\r')
+          printf '%s\n' "$roswell_version" "$qlot_version" "$sbcl_version"
+          [[ "$roswell_version" == 'roswell 26.10.119' || "$roswell_version" == 'roswell 26.10.119('* ]]
+          [[ "$qlot_version" == 'Qlot 1.8.9' ]]
+          [[ "$sbcl_version" == 2.6.11 || "$sbcl_version" == 2.6.11.roswell* ]]
+
   tests:
     strategy:
       fail-fast: false # Let the workflow continue as much as possible
@@ -47,27 +79,27 @@ jobs:
           # Just to ensure test.ros will not fail when version
           # is specified explicitly
           - os: ubuntu-latest
-            lisp: sbcl/2.3.1
+            lisp: sbcl/2.6.11
           - os: ubuntu-latest
             lisp: sbcl-bin
 
           # OSX
-          - os: macos-13
+          - os: macos-15-intel
             lisp: abcl-bin
-          - os: macos-13
+          - os: macos-15-intel
             lisp: ccl-bin
           # https://github.com/40ants/setup-lisp/issues/29
-          # - os: macos-13
+          # - os: macos-15-intel
           #   lisp: clasp-bin
           # https://github.com/40ants/setup-lisp/issues/28
-          # - os: macos-13
+          # - os: macos-15-intel
           #   lisp: clisp-head
           # https://github.com/40ants/setup-lisp/issues/30
-          # - os: macos-13
+          # - os: macos-15-intel
           #   lisp: cmu-bin
-          - os: macos-13
+          - os: macos-15-intel
             lisp: ecl
-          - os: macos-13
+          - os: macos-15-intel
             lisp: sbcl-bin
 
           - os: macos-14

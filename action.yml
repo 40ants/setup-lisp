@@ -6,7 +6,7 @@ inputs:
   roswell-version:
     description: 'Roswell version to install. If not specified, the latest working version will be used; if "latest", the latest version is used'
     required: false
-    default: v23.10.14.114
+    default: v26.10.119
 
   dynamic-space-size:
     description: 'If given, then will be used to change dynamic space size for SBCL. This value will be written to ~/.roswell/config'
@@ -24,7 +24,7 @@ inputs:
   qlot-version:
     description: 'Qlot version to install. If not specified, the latest working version will be used; if "latest", the latest version is used'
     required: false
-    default: 0.11.5
+    default: 1.8.9
 
   qlot-no-deps:
     description: 'Make Qlot ignore asd files and their dependencies. This this might be useful in rare cases when your project contains a non-readable asd files such as templates.'
@@ -71,7 +71,7 @@ inputs:
   cache-suffix:
     description: "Internal var. Don't use it."
     required: false
-    default: v10
+    default: v11
 
 runs:
   using: composite
@@ -79,15 +79,23 @@ runs:
     - name: Calculate variables
       id: locals
       shell: bash
+      env:
+        ROSWELL_VERSION: ${{ inputs.roswell-version }}
       run: |
-        if [[ '${{ inputs.roswell-version }}' == 'latest' ]]
-        then
-          echo "windows-package-name=mingw-w64-x86_64-roswell" >> $GITHUB_OUTPUT
-        else
-          # Strip v prefix from version number
-          ROS_VERSION=$(echo ${{ inputs.roswell-version }} | sed 's/v//')
-          echo "windows-package-name=mingw-w64-x86_64-roswell=$ROS_VERSION" >> $GITHUB_OUTPUT
+        if [[ -z "${LISP:-}" ]]; then
+          SBCL_IMPL=sbcl-bin
+          # The SBCL 2.6.11 binary release has no macOS ARM64 build.
+          if [[ "$RUNNER_OS" == macOS && "$RUNNER_ARCH" == ARM64 ]]; then
+            SBCL_IMPL=sbcl
+          fi
+          echo "LISP=$SBCL_IMPL/2.6.11" >> "$GITHUB_ENV"
         fi
+
+        WINDOWS_ROSWELL_PACKAGE=mingw-w64-ucrt-x86_64-roswell
+        if [[ "$ROSWELL_VERSION" != latest ]]; then
+          WINDOWS_ROSWELL_PACKAGE+="=${ROSWELL_VERSION#v}"
+        fi
+        echo "windows-package-name=$WINDOWS_ROSWELL_PACKAGE" >> "$GITHUB_OUTPUT"
 
         # echo 'roswell-cache-paths=~/.quicklisp-client-fix\n~/.roswell\n/usr/local/etc/roswell\n/usr/local/bin/ros\n/usr/local/Cellar/roswell' >> $GITHUB_OUTPUT
 
@@ -96,6 +104,7 @@ runs:
     - if: runner.os == 'Windows'
       uses: msys2/setup-msys2@cc11e9188b693c2b100158c3322424c4cc1dadea #v2.22.0
       with:
+        msystem: UCRT64
         # Msys2 has its own PATH, and the following setting enables standard
         # PATH manipulation expressions like the one shown below, to succeed:
         #
@@ -222,7 +231,7 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: ${{ inputs.roswell-cache-paths }}
-        key: roswell-${{ inputs.roswell-version }}-${{ steps.locals.outputs.current-month }}-${{ env.cache-name }}-${{ runner.os }}-${{ runner.arch }}-${{ env.LISP }}-${{ inputs.cache-suffix }}
+        key: roswell-${{ inputs.roswell-version }}-${{ inputs.qlot-version }}-${{ steps.locals.outputs.current-month }}-${{ env.cache-name }}-${{ runner.os }}-${{ runner.arch }}-${{ env.LISP }}-${{ inputs.cache-suffix }}
 
     - if: inputs.cache == 'true' && steps.roswell-cache-restore.outputs.cache-hit == 'true'
       name: Restore Path To Cached Files
@@ -242,6 +251,8 @@ runs:
     - if: (inputs.cache == 'false' || steps.roswell-cache-restore.outputs.cache-hit != 'true') && runner.os != 'Windows'
       name: Install Roswell
       shell: lispsh -eo pipefail {0}
+      env:
+        ROSWELL_VERSION: ${{ inputs.roswell-version }}
       run: |
         echo ::group::Installing Roswell dependencies
 
@@ -255,12 +266,16 @@ runs:
 
         echo ::endgroup::
 
-        if [[ "${{ inputs.roswell-version }}" != "latest" ]]; then
-            echo ::group::Installing Roswell ${{ inputs.roswell-version }}
-            curl -L https://raw.githubusercontent.com/roswell/roswell/${{ inputs.roswell-version }}/scripts/install-for-ci.sh | bash -xeo pipefail
+        if [[ "$ROSWELL_VERSION" != latest ]]; then
+            echo "::group::Installing Roswell $ROSWELL_VERSION"
+            # The upstream installer uses Homebrew on macOS unless an archive ref is set.
+            if [[ "$RUNNER_OS" == macOS ]]; then
+                export ROSWELL_BRANCH="$ROSWELL_VERSION"
+            fi
+            curl -fL "https://raw.githubusercontent.com/roswell/roswell/$ROSWELL_VERSION/scripts/install-for-ci.sh" | bash -xeo pipefail
         else
             echo ::group::Installing latest Roswell
-            curl -L https://raw.githubusercontent.com/roswell/roswell/master/scripts/install-for-ci.sh | bash -xeo pipefail
+            curl -fL https://raw.githubusercontent.com/roswell/roswell/master/scripts/install-for-ci.sh | bash -xeo pipefail
         fi
 
         if [[ "${{ inputs.dynamic-space-size }}" != "" ]]; then
@@ -269,6 +284,13 @@ runs:
         fi
 
         echo ::endgroup::
+
+    - if: (inputs.cache == 'false' || steps.roswell-cache-restore.outputs.cache-hit != 'true') && runner.os == 'Windows'
+      name: Install selected Lisp on Windows
+      shell: lispsh -eo pipefail {0}
+      run: |
+        ros install "$LISP"
+        ros use "$LISP"
         
     - if: inputs.cache == 'false' || steps.roswell-cache-restore.outputs.cache-hit != 'true'
       name: Upgrade Quicklisp dists
@@ -364,7 +386,7 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: ${{ inputs.qlot-cache-paths }}
-        key: qlot-${{ steps.locals.outputs.current-month }}-${{ env.cache-name }}-${{ runner.os }}-${{ runner.arch }}-${{ env.QUICKLISP_DIST }}-${{ env.LISP }}-${{ hashFiles('qlfile', 'qlfile.lock', '*.asd') }}-${{ inputs.cache-suffix }}
+        key: qlot-${{ inputs.roswell-version }}-${{ inputs.qlot-version }}-${{ steps.locals.outputs.current-month }}-${{ env.cache-name }}-${{ runner.os }}-${{ runner.arch }}-${{ env.QUICKLISP_DIST }}-${{ env.LISP }}-${{ hashFiles('qlfile', 'qlfile.lock', '*.asd') }}-${{ inputs.cache-suffix }}
 
     - if: inputs.cache == 'true' && steps.qlot-cache-restore.outputs.cache-hit == 'true'
       name: Restore Path To .qlot/bin

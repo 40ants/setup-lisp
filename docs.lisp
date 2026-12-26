@@ -155,9 +155,9 @@ The part, corresponding to an action call is:
 If you remove `with` part, then action will skip the ASDF system
 installation.
 
-Also, pay attention to the `env` section of the workflow. If you don't
-set up a `LISP` env variable, action will set default lisp implementation
-to `sbcl`:
+The action installs `sbcl-bin/2.6.11` when `LISP` is unset.
+On Apple Silicon runners, it builds `sbcl/2.6.11` from source.
+Set `LISP` in the workflow to select another implementation or version.
 
 ```yaml
 env:
