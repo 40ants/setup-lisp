@@ -262,7 +262,7 @@ runs:
 
         if [[ "$RUNNER_OS" == "Linux" ]]; then
             sudo apt-get update
-            sudo apt-get -y install git build-essential automake libcurl4-openssl-dev patchelf
+            sudo apt-get -y install git build-essential automake libcurl4-openssl-dev
         fi
         if [[ "$RUNNER_OS" == "macOS" ]]; then
             brew install automake autoconf curl
@@ -413,6 +413,8 @@ runs:
         echo ::endgroup::
       env:
         QLFILE_TEMPLATE: ${{ inputs.qlfile-template }}
+        # On Windows, keep installed releases in .qlot for the Actions cache.
+        QLOT_NO_CACHE: ${{ runner.os == 'Windows' && '1' || env.QLOT_NO_CACHE }}
 
     # This step will install system and
     # all possible roswell scripts, if the system

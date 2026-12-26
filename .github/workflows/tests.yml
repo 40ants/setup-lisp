@@ -34,8 +34,9 @@ jobs:
         shell: lispsh -eo pipefail {0}
         run: |
           roswell_version=$(ros --version | tr -d '\r')
-          qlot_version=$(qlot --version | tr -d '\r')
-          sbcl_version=$(qlot exec ros -Q -e '(write-line (lisp-implementation-version))' | tr -d '\r')
+          qlot_version=$(qlot --version | tr -d '\r' | grep '^Qlot ')
+          sbcl_version=$(qlot exec ros -Q -e '(format t "~&SBCL-VERSION=~A~%" (lisp-implementation-version))' |
+            tr -d '\r' | sed -n 's/^SBCL-VERSION=//p')
           printf '%s\n' "$roswell_version" "$qlot_version" "$sbcl_version"
           [[ "$roswell_version" == 'roswell 26.10.119' || "$roswell_version" == 'roswell 26.10.119('* ]]
           [[ "$qlot_version" == 'Qlot 1.8.9' ]]
