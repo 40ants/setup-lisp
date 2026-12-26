@@ -71,7 +71,7 @@ inputs:
   cache-suffix:
     description: "Internal var. Don't use it."
     required: false
-    default: v11
+    default: v12
 
 runs:
   using: composite
@@ -337,6 +337,14 @@ runs:
       name: Install Qlot
       shell: lispsh -eo pipefail {0}
       run: |
+        if [[ "$RUNNER_OS" == macOS ]]; then
+            # The Quicklisp release of CL+SSL predates the OpenSSL 4 compatibility fix.
+            SSL_PROJECT="$HOME/.roswell/local-projects/setup-lisp-cl-plus-ssl"
+            git init "$SSL_PROJECT"
+            git -C "$SSL_PROJECT" fetch --depth 1 https://github.com/cl-plus-ssl/cl-plus-ssl.git 4150d74c52948e7b7774d50dc3cc3725f8250f90
+            git -C "$SSL_PROJECT" checkout --detach FETCH_HEAD
+        fi
+
         if [[ "${{ inputs.qlot-version }}" != "latest" ]]; then
             echo ::group::Installing Qlot ${{ inputs.qlot-version }}
             ros install fukamachi/qlot/${{ inputs.qlot-version }}
