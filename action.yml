@@ -276,10 +276,10 @@ runs:
             if [[ "$RUNNER_OS" == macOS ]]; then
                 export ROSWELL_BRANCH="$ROSWELL_VERSION"
             fi
-            curl -fL "https://raw.githubusercontent.com/roswell/roswell/$ROSWELL_VERSION/scripts/install-for-ci.sh" | bash -xeo pipefail
+            curl -fL --retry 3 "https://raw.githubusercontent.com/roswell/roswell/$ROSWELL_VERSION/scripts/install-for-ci.sh" | bash -xeo pipefail
         else
             echo ::group::Installing latest Roswell
-            curl -fL https://raw.githubusercontent.com/roswell/roswell/master/scripts/install-for-ci.sh | bash -xeo pipefail
+            curl -fL --retry 3 https://raw.githubusercontent.com/roswell/roswell/master/scripts/install-for-ci.sh | bash -xeo pipefail
         fi
 
         if [[ "${{ inputs.dynamic-space-size }}" != "" ]]; then
@@ -421,8 +421,6 @@ runs:
         echo ::endgroup::
       env:
         QLFILE_TEMPLATE: ${{ inputs.qlfile-template }}
-        # On Windows, keep installed releases in .qlot for the Actions cache.
-        QLOT_NO_CACHE: ${{ runner.os == 'Windows' && '1' || env.QLOT_NO_CACHE }}
 
     # This step will install system and
     # all possible roswell scripts, if the system

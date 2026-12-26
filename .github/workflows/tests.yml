@@ -23,6 +23,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: setup-lisp
+          sparse-checkout: |
+            /action.yml
+            /load-quicklisp-fix.lisp
+            /templater.ros
+            /test.ros
+          sparse-checkout-cone-mode: false
       - name: Install default versions
         uses: ./setup-lisp/
       - name: Clear the workspace Qlot environment before restoring it
@@ -157,11 +163,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The repo already contains the qlot and qlot.lock files, and since
-          # we don't want those to interfere with the current test run, we
-          # clone the repository somewhere else (i.e. something different from
-          # the default './')
+          # Keep the documentation project's ASDF system out of Qlot's scan.
           path: setup-lisp
+          sparse-checkout: |
+            /action.yml
+            /load-quicklisp-fix.lisp
+            /templater.ros
+            /test.ros
+          sparse-checkout-cone-mode: false
       - name: Call setup-lisp with default arguments
         if: github.event_name != 'schedule'
         uses: ./setup-lisp/
