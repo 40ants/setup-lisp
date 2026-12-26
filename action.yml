@@ -102,9 +102,10 @@ runs:
         echo "current-month=$(date -u '+%Y-%m')" >> $GITHUB_OUTPUT
             
     - if: runner.os == 'Windows'
-      uses: msys2/setup-msys2@cc11e9188b693c2b100158c3322424c4cc1dadea #v2.22.0
+      uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
       with:
         msystem: UCRT64
+        update: true
         # Msys2 has its own PATH, and the following setting enables standard
         # PATH manipulation expressions like the one shown below, to succeed:
         #
@@ -142,9 +143,12 @@ runs:
         # below, and have some of them with `shell: bash`, and others with
         # `shell: msys2 {0}`.
         if [[ "$RUNNER_OS" == "Windows" ]]; then
-            powershell New-Item -ItemType SymbolicLink -Force \
-              -Path  "D:/a/_temp/setup-msys2/lispsh.cmd" \
-              -Target "D:/a/_temp/setup-msys2/msys2.cmd"
+            powershell -NoProfile -Command '
+                $ErrorActionPreference = "Stop"
+                $msysShell = (Get-Command msys2.cmd).Source
+                $lispShell = Join-Path (Split-Path $msysShell) "lispsh.cmd"
+                New-Item -ItemType SymbolicLink -Force -Path $lispShell -Target $msysShell
+            '
         else
             sudo ln -sf $(which bash) /usr/local/bin/lispsh
         fi
@@ -221,7 +225,7 @@ runs:
       shell: lispsh -eo pipefail {0}
       run: |
         sudo mkdir -p /usr/local/etc/roswell
-        sudo chown "${USER}" /usr/local/etc/roswell
+        sudo chown -R "${USER}" /usr/local/etc/roswell
         # Here the ros binary will be restored:
         sudo chown "${USER}" /usr/local/bin
 
@@ -258,7 +262,7 @@ runs:
 
         if [[ "$RUNNER_OS" == "Linux" ]]; then
             sudo apt-get update
-            sudo apt-get -y install git build-essential automake libcurl4-openssl-dev
+            sudo apt-get -y install git build-essential automake libcurl4-openssl-dev patchelf
         fi
         if [[ "$RUNNER_OS" == "macOS" ]]; then
             brew install automake autoconf curl
