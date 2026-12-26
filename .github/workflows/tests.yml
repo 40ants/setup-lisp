@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-14, macos-15-intel, windows-latest]
+        os: [ubuntu-latest, macos-15, macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
@@ -102,22 +102,22 @@ jobs:
           - os: macos-15-intel
             lisp: sbcl-bin
 
-          - os: macos-14
+          - os: macos-15
             lisp: abcl-bin
-          # - os: macos-14
+          # - os: macos-15
           #   lisp: ccl-bin
           # https://github.com/40ants/setup-lisp/issues/29
-          # - os: macos-14
+          # - os: macos-15
           #   lisp: clasp-bin
           # https://github.com/40ants/setup-lisp/issues/28
-          # - os: macos-14
+          # - os: macos-15
           #   lisp: clisp-head
           # https://github.com/40ants/setup-lisp/issues/30
-          # - os: macos-14
+          # - os: macos-15
           #   lisp: cmu-bin
-          - os: macos-14
+          - os: macos-15
             lisp: ecl
-          - os: macos-14
+          - os: macos-15
             lisp: sbcl-bin
 
 
