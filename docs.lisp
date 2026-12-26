@@ -32,6 +32,7 @@
 
 (defsection @index (:title "GitHub Action to Setup Common Lisp for CI"
                     :ignore-words ("OSX"
+                                   "OS"
                                    "LISP"
                                    "ASDF"
                                    "CI"
@@ -78,7 +79,7 @@ and [Qlot](https://github.com/fukamachi/qlot) inside the Github CI.
 
 (defsection @implementation-support (:title "Implementation support")
   "
-Most implementations are tested on Linux, but for some of them Windows and OSX are also should work.
+✅ marks a passing check. ❌ links to a failure or a known issue. — means no conclusive result.
 
 Note, that for correct execution, your workflow should use `lispsh -eo pipefail` instead of default `bash`.
 This way a workflow will work Linux, OSX and Windows. You you will ignore this advice, you'll see such error
@@ -89,21 +90,25 @@ when trying to call `ros` or `qlot` scripts:
   Error: Process completed with exit code 127.
 ```
 
-| **Implementation** | **Linux**                                            | **OSX** | **Windows**  |
-|--------------------|------------------------------------------------------|---------|--------------|
-| abcl-bin           | ✅                                                   | ✅      | [❌](https://github.com/40ants/setup-lisp/issues/27) |
-| allegro            | [❌](https://github.com/40ants/setup-lisp/issues/22) |         |              |
-| ccl-bin            | ✅                                                   | ✅      | [❌](https://github.com/40ants/setup-lisp/issues/27) |
-| clasp              | [❌](https://github.com/40ants/setup-lisp/issues/16) |         | [❌](https://github.com/40ants/setup-lisp/issues/27) |
-| clasp-bin          | ✅                                                   | [❌](https://github.com/40ants/setup-lisp/issues/29) |
-| clisp              | [❌](https://github.com/40ants/setup-lisp/issues/15) |         | [❌](https://github.com/40ants/setup-lisp/issues/27) |
-| clisp-head         | ✅                                                   | [❌](https://github.com/40ants/setup-lisp/issues/28) |
-| cmu-bin            | ✅                                                   | [❌](https://github.com/40ants/setup-lisp/issues/30) | [❌](https://github.com/40ants/setup-lisp/issues/27) |
-| ecl                | ✅                                                   | ✅      | [❌](https://github.com/40ants/setup-lisp/issues/27) |
-| mkcl               | [❌](https://github.com/40ants/setup-lisp/issues/17) |         |              |
-| npt                | [❌](https://github.com/40ants/setup-lisp/issues/18) |         |              |
-| sbcl               | ✅                                                   |         |              |
-| sbcl-bin           | ✅                                                   | ✅      | ✅           |
+| Implementation | Linux | macOS (Apple Silicon) | macOS (Intel) | Windows |
+|----------------|-------|-----------------------|---------------|---------|
+| abcl-bin | ✅ | ✅ | — | [❌](https://github.com/40ants/setup-lisp/issues/27) |
+| allegro | [❌](https://github.com/40ants/setup-lisp/issues/22) | — | — | — |
+| ccl-bin | ✅ | — | — | [❌](https://github.com/40ants/setup-lisp/issues/27) |
+| clasp | [❌](https://github.com/40ants/setup-lisp/issues/16) | — | — | [❌](https://github.com/40ants/setup-lisp/issues/27) |
+| clasp-bin | [❌](https://github.com/40ants/setup-lisp/actions/runs/51955287144/job/160636108042) | — | [❌](https://github.com/40ants/setup-lisp/issues/29) | [❌](https://github.com/40ants/setup-lisp/issues/27) |
+| clisp | [❌](https://github.com/40ants/setup-lisp/issues/15) | — | — | [❌](https://github.com/40ants/setup-lisp/issues/27) |
+| clisp-head | ✅ | — | [❌](https://github.com/40ants/setup-lisp/issues/28) | [❌](https://github.com/40ants/setup-lisp/issues/27) |
+| cmu-bin | [❌](https://github.com/40ants/setup-lisp/actions/runs/51955287144/job/160636108112) | — | [❌](https://github.com/40ants/setup-lisp/issues/30) | [❌](https://github.com/40ants/setup-lisp/issues/27) |
+| ecl | ✅ | ✅ | — | [❌](https://github.com/40ants/setup-lisp/issues/27) |
+| mkcl | [❌](https://github.com/40ants/setup-lisp/issues/17) | — | — | — |
+| npt | [❌](https://github.com/40ants/setup-lisp/issues/18) | — | — | — |
+| sbcl | ✅ | [✅ 2.6.11](https://github.com/40ants/setup-lisp/actions/runs/51955287144/job/160636107747) | — | — |
+| sbcl-bin | ✅ | ✅ | — | [❌](https://github.com/40ants/setup-lisp/actions/runs/51955287144/job/160636108049) |
+
+The [test run](https://github.com/40ants/setup-lisp/actions/runs/51955287144) reached the time limit on Intel macOS during Homebrew setup.
+On Windows, [the default toolchain check](https://github.com/40ants/setup-lisp/actions/runs/51955287144/job/160636107756)
+passed installation and cache restoration. The `sbcl-bin` integration test failed while installing an ASDF system through `qlot exec`.
 
 ")
 

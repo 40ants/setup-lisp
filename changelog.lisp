@@ -9,7 +9,13 @@
                               "PATH"
                               "CL"
                               "SBCL"
-                              "HOME"))
+                              "HOME"
+                              "LISP"
+                              "MSYS2"
+                              "UCRT64"
+                              "SSL"
+                              "CL+"
+                              "OS"))
 
   (4.3.0 2026-12-26
          "
