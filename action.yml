@@ -97,6 +97,12 @@ runs:
         fi
         echo "windows-package-name=$WINDOWS_ROSWELL_PACKAGE" >> "$GITHUB_OUTPUT"
 
+        if [[ "$RUNNER_OS" == Windows ]]; then
+          # setup-msys2 requires a fresh installation directory for each invocation.
+          MSYS2_LOCATION=$(mktemp -d "$(cygpath -u "$RUNNER_TEMP")/setup-lisp-msys2.XXXXXX")
+          echo "msys2-location=$(cygpath -w "$MSYS2_LOCATION")" >> "$GITHUB_OUTPUT"
+        fi
+
         # echo 'roswell-cache-paths=~/.quicklisp-client-fix\n~/.roswell\n/usr/local/etc/roswell\n/usr/local/bin/ros\n/usr/local/Cellar/roswell' >> $GITHUB_OUTPUT
 
         echo "current-month=$(date -u '+%Y-%m')" >> $GITHUB_OUTPUT
@@ -105,6 +111,7 @@ runs:
       uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
       with:
         msystem: UCRT64
+        location: ${{ steps.locals.outputs.msys2-location }}
         update: true
         # Msys2 has its own PATH, and the following setting enables standard
         # PATH manipulation expressions like the one shown below, to succeed:
