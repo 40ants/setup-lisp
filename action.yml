@@ -236,7 +236,8 @@ runs:
         # Here the ros binary will be restored:
         sudo chown "${USER}" /usr/local/bin
 
-    - if: inputs.cache == 'true'
+    # macOS installs ECL through Homebrew, outside the Roswell cache.
+    - if: inputs.cache == 'true' && (runner.os != 'macOS' || env.LISP != 'ecl')
       name: Restore Roswell From Cache
       id: roswell-cache-restore
       uses: actions/cache/restore@v4
@@ -362,7 +363,7 @@ runs:
         echo .qlot/bin >> $GITHUB_PATH
         echo ::endgroup::
 
-    - if: inputs.cache == 'true' && steps.roswell-cache-restore.outputs.cache-hit != 'true'
+    - if: inputs.cache == 'true' && (runner.os != 'macOS' || env.LISP != 'ecl') && steps.roswell-cache-restore.outputs.cache-hit != 'true'
       name: Cache Roswell Setup
       id: roswell-cache-save
       uses: actions/cache/save@v4
