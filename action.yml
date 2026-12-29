@@ -273,7 +273,14 @@ runs:
             sudo apt-get -y install git build-essential automake libcurl4-openssl-dev
         fi
         if [[ "$RUNNER_OS" == "macOS" ]]; then
-            brew install automake autoconf curl
+            if [[ "$RUNNER_ARCH" == "X64" ]]; then
+                brew install automake autoconf
+                # Use Apple's curl in this step and in the Roswell installer.
+                curl() { /usr/bin/curl "$@"; }
+                export -f curl
+            else
+                brew install automake autoconf curl
+            fi
         fi
 
         echo ::endgroup::
