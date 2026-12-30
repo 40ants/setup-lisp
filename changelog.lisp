@@ -19,8 +19,8 @@
                               "CL+"
                               "OS"))
 
-  (|Unreleased|
-   "
+  (4.3.1 2026-12-30
+         "
 # Fixed
 
 * Skip the Roswell cache for ECL on `macOS`. The installer gets ECL from Homebrew on each runner. The Qlot cache remains enabled when requested.
