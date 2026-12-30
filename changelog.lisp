@@ -9,6 +9,8 @@
                               "PATH"
                               "CL"
                               "SBCL"
+                              "ECL"
+                              "CI"
                               "HOME"
                               "LISP"
                               "MSYS2"
