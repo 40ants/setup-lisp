@@ -2,6 +2,24 @@
 
 # ChangeLog
 
+<a id="x-28PROJECT-DOCS-2FCHANGELOG-3A-3A-7C4-2E3-2E1-7C-2040ANTS-DOC-2FLOCATIVES-3ASECTION-29"></a>
+
+## 4.3.1 (2026-12-30)
+
+<a id="fixed"></a>
+
+### Fixed
+
+* Skip the Roswell cache for `ECL` on `macOS`. The installer gets `ECL` from Homebrew on each runner. The Qlot cache remains enabled when requested.
+* Use `/usr/bin/curl` on `macOS` Intel to avoid the Homebrew curl upgrade when installing Roswell.
+* Reuse the installed Quicklisp client patch when restoring the Roswell cache times out.
+
+<a id="changed"></a>
+
+### Changed
+
+* Allow 20 minutes for the `ECL` `CI` job on `macOS` Intel.
+
 <a id="x-28PROJECT-DOCS-2FCHANGELOG-3A-3A-7C4-2E3-2E0-7C-2040ANTS-DOC-2FLOCATIVES-3ASECTION-29"></a>
 
 ## 4.3.0 (2026-12-26)
