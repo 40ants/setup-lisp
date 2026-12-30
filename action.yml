@@ -324,16 +324,23 @@ runs:
       name: Install Quicklisp patch for package-inferred systems
       shell: lispsh -eo pipefail {0}
       run: |
-        git clone \
-            --no-tags \
-            --single-branch \
-            --depth=1  \
-            https://github.com/40ants/quicklisp-client-fix \
-            ~/.quicklisp-client-fix
+        fix_dir="$HOME/.quicklisp-client-fix"
+        if [[ ! -s "$fix_dir/quicklisp-fix.lisp" ]]; then
+            # A cache miss can leave the destination directory from a previous setup.
+            checkout_dir=$(mktemp -d "$HOME/.quicklisp-client-fix.XXXXXX")
+            trap 'rm -rf "$checkout_dir"' EXIT
+            git clone --no-tags --single-branch --depth=1 \
+                https://github.com/40ants/quicklisp-client-fix "$checkout_dir"
+            mkdir -p "$fix_dir"
+            mv "$checkout_dir/quicklisp-fix.lisp" "$fix_dir/quicklisp-fix.lisp"
+        fi
 
-        mkdir -p ~/.roswell
-
-        cat $GITHUB_ACTION_PATH/load-quicklisp-fix.lisp >> ~/.roswell/init.lisp
+        init_file="$HOME/.roswell/init.lisp"
+        mkdir -p "$HOME/.roswell"
+        if ! grep -Fqs '".quicklisp-client-fix"' "$init_file"; then
+            printf '\n' >> "$init_file"
+            cat "$GITHUB_ACTION_PATH/load-quicklisp-fix.lisp" >> "$init_file"
+        fi
        
     - if: inputs.cache == 'false' || steps.roswell-cache-restore.outputs.cache-hit != 'true'
       name: Upgrade ASDF to the Latest Version
