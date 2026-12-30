@@ -7,6 +7,6 @@
   :initargs (:distribution "https://dist.ultralisp.org" :%version :latest)
   :version "20241214090000"))
 ("sly" .
- (:class qlot/source/github:source-github
-  :initargs (:repos "svetlyak40wt/sly" :ref nil :branch "patches" :tag nil)
-  :version "github-030a8441f57f7e0bb401570935e741dfd9edfb83"))
+ (:class qlot/source/git:source-git
+  :initargs (:remote-url "https://github.com/svetlyak40wt/sly.git" :branch "patches")
+  :version "git-030a8441f57f7e0bb401570935e741dfd9edfb83"))
