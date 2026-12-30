@@ -159,7 +159,7 @@ jobs:
       LISP: ${{ matrix.lisp }}
     name: test with ${{ matrix.lisp }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: ${{ matrix.os == 'macos-15-intel' && matrix.lisp == 'ecl' && 20 || 10 }}
     steps:
       - uses: actions/checkout@v4
         with:

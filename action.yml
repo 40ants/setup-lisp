@@ -236,7 +236,8 @@ runs:
         # Here the ros binary will be restored:
         sudo chown "${USER}" /usr/local/bin
 
-    - if: inputs.cache == 'true'
+    # macOS installs ECL through Homebrew, outside the Roswell cache.
+    - if: inputs.cache == 'true' && (runner.os != 'macOS' || env.LISP != 'ecl')
       name: Restore Roswell From Cache
       id: roswell-cache-restore
       uses: actions/cache/restore@v4
@@ -272,7 +273,14 @@ runs:
             sudo apt-get -y install git build-essential automake libcurl4-openssl-dev
         fi
         if [[ "$RUNNER_OS" == "macOS" ]]; then
-            brew install automake autoconf curl
+            if [[ "$RUNNER_ARCH" == "X64" ]]; then
+                brew install automake autoconf
+                # Use Apple's curl in this step and in the Roswell installer.
+                curl() { /usr/bin/curl "$@"; }
+                export -f curl
+            else
+                brew install automake autoconf curl
+            fi
         fi
 
         echo ::endgroup::
@@ -316,16 +324,23 @@ runs:
       name: Install Quicklisp patch for package-inferred systems
       shell: lispsh -eo pipefail {0}
       run: |
-        git clone \
-            --no-tags \
-            --single-branch \
-            --depth=1  \
-            https://github.com/40ants/quicklisp-client-fix \
-            ~/.quicklisp-client-fix
+        fix_dir="$HOME/.quicklisp-client-fix"
+        if [[ ! -s "$fix_dir/quicklisp-fix.lisp" ]]; then
+            # A cache miss can leave the destination directory from a previous setup.
+            checkout_dir=$(mktemp -d "$HOME/.quicklisp-client-fix.XXXXXX")
+            trap 'rm -rf "$checkout_dir"' EXIT
+            git clone --no-tags --single-branch --depth=1 \
+                https://github.com/40ants/quicklisp-client-fix "$checkout_dir"
+            mkdir -p "$fix_dir"
+            mv "$checkout_dir/quicklisp-fix.lisp" "$fix_dir/quicklisp-fix.lisp"
+        fi
 
-        mkdir -p ~/.roswell
-
-        cat $GITHUB_ACTION_PATH/load-quicklisp-fix.lisp >> ~/.roswell/init.lisp
+        init_file="$HOME/.roswell/init.lisp"
+        mkdir -p "$HOME/.roswell"
+        if ! grep -Fqs '".quicklisp-client-fix"' "$init_file"; then
+            printf '\n' >> "$init_file"
+            cat "$GITHUB_ACTION_PATH/load-quicklisp-fix.lisp" >> "$init_file"
+        fi
        
     - if: inputs.cache == 'false' || steps.roswell-cache-restore.outputs.cache-hit != 'true'
       name: Upgrade ASDF to the Latest Version
@@ -362,7 +377,7 @@ runs:
         echo .qlot/bin >> $GITHUB_PATH
         echo ::endgroup::
 
-    - if: inputs.cache == 'true' && steps.roswell-cache-restore.outputs.cache-hit != 'true'
+    - if: inputs.cache == 'true' && (runner.os != 'macOS' || env.LISP != 'ecl') && steps.roswell-cache-restore.outputs.cache-hit != 'true'
       name: Cache Roswell Setup
       id: roswell-cache-save
       uses: actions/cache/save@v4
